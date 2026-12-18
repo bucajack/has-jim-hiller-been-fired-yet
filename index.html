@@ -593,5 +593,21 @@
             });
         });
     </script>
+<script>
+  fetch('./data.json?t=' + Date.now())
+    .then(res => res.json())
+    .then(data => {
+      const rec = document.getElementById('leafs-record');
+      if (rec) rec.textContent = `${data.record} (${data.points} PTS in ${data.gamesPlayed} GP)`;
+
+      const last = document.getElementById('last-game');
+      if (last && data.lastGame) last.textContent = `${data.lastGame.date}: ${data.lastGame.matchup}`;
+
+      const next = document.getElementById('next-game');
+      if (next && data.nextGame) next.textContent = `${data.nextGame.date}: ${data.nextGame.matchup}`;
+    })
+    .catch(() => console.log('Using fallback stats'));
+</script>
+
 </body>
 </html>
