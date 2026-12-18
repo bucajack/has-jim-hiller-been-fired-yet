@@ -1,0 +1,78 @@
+name: Update Maple Leafs Data
+
+on:
+  schedule:
+    - cron: '0 */3 * * *' # Runs every 3 hours (UTC)
+  workflow_dispatch:      # Lets you run it manually from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-nhl:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch Leafs record & latest game from NHL API
+        run: |
+          python3 - << 'EOF'
+          import json, urllib.request
+          from datetime import datetime, timezone
+
+          def get_json(url):
+              req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+              with urllib.request.urlopen(req, timeout=20) as resp:
+                  return json.loads(resp.read().decode("utf-8"))
+
+          # 1. Fetch current standings to get TOR exact W-L-OT, PTS, GP
+          standings = get_json("https://api-web.nhle.com/v1/standings/now")
+          tor = next(t for t in standings["standings"] if t["teamAbbrev"]["default"] == "TOR")
+
+          # 2. Fetch 2026-27 season schedule to get last finished game & next game
+          sched = get_json("https://api-web.nhle.com/v1/club-schedule-season/TOR/20262027")
+          games = sched.get("games", [])
+          done = [g for g in games if g.get("gameState") in ("OFF", "FINAL")]
+          upcoming = [g for g in games if g.get("gameState") in ("FUT", "PRE", "LIVE", "CRIT")]
+
+          last_game = None
+          if done:
+              g = done[-1]
+              away = g["awayTeam"]
+              home = g["homeTeam"]
+              last_game = {
+                  "date": g["gameDate"],
+                  "matchup": f"{away['abbrev']} {away.get('score', 0)} @ {home['abbrev']} {home.get('score', 0)}",
+                  "type": g.get("gameOutcome", {}).get("lastPeriodType", "REG")
+              }
+
+          next_game = None
+          if upcoming:
+              g = upcoming[0]
+              next_game = {
+                  "date": g["gameDate"],
+                  "matchup": f"{g['awayTeam']['abbrev']} @ {g['homeTeam']['abbrev']}"
+              }
+
+          data = {
+              "updatedUtc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+              "record": f"{tor['wins']}-{tor['losses']}-{tor['otLosses']}",
+              "points": tor["points"],
+              "gamesPlayed": tor["gamesPlayed"],
+              "pointPctg": round(tor["pointPctg"], 3),
+              "lastGame": last_game,
+              "nextGame": next_game
+          }
+
+          with open("data.json", "w", encoding="utf-8") as f:
+              json.dump(data, f, indent=2)
+          EOF
+
+      - name: Commit data.json if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.json
+          git diff --staged --quiet || git commit -m "Auto-update Leafs data"
+          git push
