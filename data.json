@@ -1,16 +1,16 @@
 {
-  "updatedUtc": "2026-12-23 00:32 UTC",
-  "record": "12-20-6",
+  "updatedUtc": "2026-12-23 03:39 UTC",
+  "record": "12-21-6",
   "points": 30,
-  "gamesPlayed": 38,
-  "pointPctg": 0.395,
+  "gamesPlayed": 39,
+  "pointPctg": 0.385,
   "lastGame": {
-    "date": "2026-12-21",
-    "matchup": "WSH 3 @ TOR 0",
+    "date": "2026-12-22",
+    "matchup": "TOR 3 @ DET 6",
     "type": "REG"
   },
   "nextGame": {
-    "date": "2026-12-22",
-    "matchup": "TOR @ DET"
+    "date": "2026-12-26",
+    "matchup": "TOR @ MTL"
   }
 }
