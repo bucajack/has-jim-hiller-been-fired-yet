@@ -1,16 +1,16 @@
 {
-  "updatedUtc": "2026-12-31 03:41 UTC",
-  "record": "13-21-7",
+  "updatedUtc": "2026-12-31 06:50 UTC",
+  "record": "13-22-7",
   "points": 33,
-  "gamesPlayed": 41,
-  "pointPctg": 0.402,
+  "gamesPlayed": 42,
+  "pointPctg": 0.393,
   "lastGame": {
-    "date": "2026-12-29",
-    "matchup": "TOR 5 @ ANA 2",
+    "date": "2026-12-30",
+    "matchup": "TOR 2 @ LAK 3",
     "type": "REG"
   },
   "nextGame": {
-    "date": "2026-12-30",
-    "matchup": "TOR @ LAK"
+    "date": "2027-01-02",
+    "matchup": "TOR @ SJS"
   }
 }
